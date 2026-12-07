@@ -1,5 +1,5 @@
 import { Order, OrderPayload } from '../types/order';
-import { User } from '../types/user';
+import { User, UserRole } from '../types/user';
 import { CreateFeedbackInput, Feedback } from '../types/feedback';
 
 const users: User[] = [];
@@ -12,10 +12,34 @@ export const initDatabase = async () => {
   // Web fallback: in-memory store (expo-sqlite wasm is not required on web)
 };
 
-export const addUser = async (name: string, email: string, password: string) => {
-  const user: User = { id: nextUserId++, name, email, password };
+export const addUser = async (
+  name: string,
+  email: string,
+  password: string,
+  role: UserRole = 'driver'
+) => {
+  const user: User = { id: nextUserId++, name, email, password, role, phone: '', address: '' };
   users.push(user);
   return { lastInsertRowId: user.id, changes: 1 };
+};
+
+export const updateUserProfile = async (
+  userId: number,
+  data: { name: string; phone: string; address: string }
+) => {
+  const user = users.find((u) => u.id === userId);
+  if (user) {
+    user.name = data.name;
+    user.phone = data.phone;
+    user.address = data.address;
+  }
+  return { changes: user ? 1 : 0 };
+};
+
+export const resetPasswordByEmail = async (email: string, newPassword: string) => {
+  const user = users.find((u) => u.email === email);
+  if (user) user.password = newPassword;
+  return { changes: user ? 1 : 0 };
 };
 
 export const updateUserName = async (userId: number, newName: string) => {
