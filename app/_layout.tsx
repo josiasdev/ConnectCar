@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { initDatabase, findUserByEmail } from '../services/database'; // MUDANÇA: Importamos a função findUserByEmail
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { User } from '../types/user'; // MUDANÇA: Usaremos nosso tipo User
 
 // MUDANÇA: Atualizamos a assinatura da função signIn no tipo do contexto
@@ -86,9 +86,38 @@ export default function RootLayout() {
     return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><ActivityIndicator size="large" /></View>;
   }
 
-  return (
+  const content = (
     <AuthProvider>
       <RootLayoutNav />
     </AuthProvider>
   );
+
+  if (Platform.OS === 'web') {
+    return (
+      <View style={webStyles.outer}>
+        <View style={webStyles.phoneFrame}>{content}</View>
+      </View>
+    );
+  }
+
+  return content;
 }
+
+const webStyles = StyleSheet.create({
+  outer: {
+    flex: 1,
+    backgroundColor: '#0B0F19',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  phoneFrame: {
+    width: '100%',
+    maxWidth: 430,
+    height: '100%',
+    maxHeight: 932,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#1E293B',
+    borderRadius: 24,
+  },
+});
