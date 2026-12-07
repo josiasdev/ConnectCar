@@ -49,5 +49,8 @@
     "tailwindcss": "^3.4.0",
     "typescript": "~5.9.2"
   },
-  "private": true
+  "private": true,
+  "allowScripts": {
+    "unrs-resolver@1.11.1": true
+  }
 }
