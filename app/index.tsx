@@ -22,27 +22,33 @@ import Logo from "@/components/Logo/Logo";
 const LoginScreen = () => {
   const [email, setEmail] = useState(""); 
   const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { signIn } = useAuth();
 
   const handleLogin = async () => {
+    setErrorMessage("");
     if (!email || !password) {
-      Alert.alert("Atenção", "Por favor, preencha o Email e a Senha.");
+      const msg = "Por favor, preencha o e-mail e a senha.";
+      setErrorMessage(msg);
+      Alert.alert("Atenção", msg);
       return;
     }
     setLoading(true);
 
     try {
       // A mágica acontece aqui: chamamos a função centralizada de login.
-      await signIn(email, password);
+      await signIn(email.trim(), password);
       // Se o login for bem-sucedido, o useEffect no _layout.tsx
       // irá nos redirecionar para o dashboard automaticamente.
 
     } catch (error: any) {
       // Se o signIn der erro (usuário não encontrado, senha errada),
       // o erro será capturado e exibido aqui.
-      Alert.alert("Erro no Login", error.message);
+      const msg = error?.message || "Erro ao fazer login.";
+      setErrorMessage(msg);
+      Alert.alert("Erro no Login", msg);
     } finally {
       setLoading(false);
     }
@@ -87,6 +93,12 @@ const LoginScreen = () => {
               editable={!loading}
             />
           </View>
+
+          {errorMessage ? (
+            <Text style={{ color: "#F87171", marginBottom: 12, textAlign: "center" }}>
+              {errorMessage}
+            </Text>
+          ) : null}
 
           <TouchableOpacity
             style={[styles.button, loading && styles.buttonDisabled]}

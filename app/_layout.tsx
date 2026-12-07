@@ -30,11 +30,11 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
       const foundUser = await findUserByEmail(email);
 
       if (!foundUser) {
-        throw new Error("Usuário não encontrado.");
+        throw new Error("Este e-mail não está cadastrado.");
       }
 
       if (foundUser.password !== password) {
-        throw new Error("Senha incorreta.");
+        throw new Error("Senha incorreta para este e-mail.");
       }
       
       // Se tudo deu certo, define o usuário real no estado

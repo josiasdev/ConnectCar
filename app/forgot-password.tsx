@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   Text,
   TextInput,
   TouchableOpacity,
@@ -15,12 +16,16 @@ import { findUserByEmail, resetPasswordByEmail } from "../services/database";
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const handleReset = async () => {
+    setErrorMessage("");
     if (!email.trim() || !newPassword.trim()) {
-      Alert.alert("Erro", "Preencha o e-mail e a nova senha.");
+      const msg = "Preencha o e-mail e a nova senha.";
+      setErrorMessage(msg);
+      Alert.alert("Erro", msg);
       return;
     }
 
@@ -28,17 +33,27 @@ export default function ForgotPasswordScreen() {
     try {
       const user = await findUserByEmail(email.trim());
       if (!user) {
-        Alert.alert("Não encontrado", "Nenhuma conta encontrada com este e-mail.");
+        const msg = "Este e-mail não está cadastrado.";
+        setErrorMessage(msg);
+        Alert.alert("Não encontrado", msg);
         return;
       }
 
       await resetPasswordByEmail(email.trim(), newPassword);
-      Alert.alert("Sucesso", "Senha atualizada com sucesso!", [
-        { text: "Voltar ao Login", onPress: () => router.replace("/") },
-      ]);
+      const successMsg = "Sua senha foi trocada com sucesso!";
+      if (Platform.OS === "web") {
+        window.alert(successMsg);
+        router.replace("/");
+      } else {
+        Alert.alert("Sucesso", successMsg, [
+          { text: "OK", onPress: () => router.replace("/") },
+        ]);
+      }
     } catch (error) {
       console.error("Erro ao recuperar acesso:", error);
-      Alert.alert("Erro", "Não foi possível redefinir a senha.");
+      const msg = "Não foi possível redefinir a senha.";
+      setErrorMessage(msg);
+      Alert.alert("Erro", msg);
     } finally {
       setLoading(false);
     }
@@ -78,6 +93,10 @@ export default function ForgotPasswordScreen() {
           editable={!loading}
         />
       </View>
+
+      {errorMessage ? (
+        <Text style={tw`text-red-400 text-center mb-4`}>{errorMessage}</Text>
+      ) : null}
 
       <TouchableOpacity
         style={tw.style(
