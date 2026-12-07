@@ -21,10 +21,12 @@ export function RouteMap({ style, pickup, dropoff }: RouteMapProps) {
       <FontAwesome5 name="map-marked-alt" size={24} color="#34D399" />
       <Text style={styles.title}>Mapa da Rota (Preview Web)</Text>
       <Text style={styles.coords}>
-        Coleta: {pickup.latitude.toFixed(4)}, {pickup.longitude.toFixed(4)}
+        Coleta: {pickup?.latitude != null ? pickup.latitude.toFixed(4) : '--'},{' '}
+        {pickup?.longitude != null ? pickup.longitude.toFixed(4) : '--'}
       </Text>
       <Text style={styles.coords}>
-        Entrega: {dropoff.latitude.toFixed(4)}, {dropoff.longitude.toFixed(4)}
+        Entrega: {dropoff?.latitude != null ? dropoff.latitude.toFixed(4) : '--'},{' '}
+        {dropoff?.longitude != null ? dropoff.longitude.toFixed(4) : '--'}
       </Text>
     </View>
   );
