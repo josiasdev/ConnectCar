@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import {Marker, PROVIDER_GOOGLE } from 'react-native-maps';
-import MapView from 'react-native-maps';
+import { RouteMap } from '../RouteMap/RouteMap';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { Order } from '../../types/order'; // Certifique-se que o caminho está correto
 
@@ -47,10 +46,13 @@ export const OrderCard = ({ order }: OrderCardProps) => {
       </View>
 
       {/* Mapa */}
-      <MapView style={styles.map} initialRegion={initialRegion} scrollEnabled={false} provider={PROVIDER_GOOGLE}>
-        <Marker coordinate={{ latitude: payload.pickup_lat, longitude: payload.pickup_lng }} title="Coleta" pinColor="green"/>
-        <Marker coordinate={{ latitude: payload.dropoff_lat, longitude: payload.dropoff_lng }} title="Entrega" pinColor="red" />
-      </MapView>
+      <RouteMap
+        style={styles.map}
+        initialRegion={initialRegion}
+        scrollEnabled={false}
+        pickup={{ latitude: payload.pickup_lat, longitude: payload.pickup_lng }}
+        dropoff={{ latitude: payload.dropoff_lat, longitude: payload.dropoff_lng }}
+      />
 
       {/* Lista de Paradas */}
       <View style={styles.stopsContainer}>

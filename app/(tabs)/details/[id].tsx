@@ -5,7 +5,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import { RouteMap } from '../../../components/RouteMap/RouteMap';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { getOrderById, updateOrderStatus } from '../../../services/database';
 import { Order } from '../../../types/order';
@@ -118,10 +118,12 @@ export default function OrderDetailsScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <Text style={styles.orderId}>ID: {order.id}</Text>
-        <MapView style={styles.map} initialRegion={initialRegion} provider={PROVIDER_GOOGLE}>
-          <Marker coordinate={{ latitude: payload.pickup_lat, longitude: payload.pickup_lng }} title="Coleta" pinColor="green" />
-          <Marker coordinate={{ latitude: payload.dropoff_lat, longitude: payload.dropoff_lng }} title="Entrega" pinColor="red" />
-        </MapView>
+        <RouteMap
+          style={styles.map}
+          initialRegion={initialRegion}
+          pickup={{ latitude: payload.pickup_lat, longitude: payload.pickup_lng }}
+          dropoff={{ latitude: payload.dropoff_lat, longitude: payload.dropoff_lng }}
+        />
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Status</Text>
           <Text style={styles.statusText}>{order.status}</Text>
