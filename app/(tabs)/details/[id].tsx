@@ -7,16 +7,23 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { RouteMap } from '../../../components/RouteMap/RouteMap';
 import { FontAwesome5 } from '@expo/vector-icons';
-import { getOrderById, updateOrderStatus } from '../../../services/database';
+import { createFeedback, getFeedbackByOrderId, getOrderById, updateOrderStatus } from '../../../services/database';
 import { Order } from '../../../types/order';
+import { Feedback } from '../../../types/feedback';
+import { FeedbackModal } from '../../../components/FeedbackModal/FeedbackModal';
+import { useAuth } from '../../_layout';
 
 export default function OrderDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
 
   const [order, setOrder] = useState<Order | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [feedbackModalVisible, setFeedbackModalVisible] = useState(false);
+  const [submittingFeedback, setSubmittingFeedback] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
+  const { user } = useAuth();
 
   // CORREÇÃO APLICADA AQUI:
   useFocusEffect(
@@ -28,8 +35,12 @@ export default function OrderDetailsScreen() {
         }
         setLoading(true);
         try {
-          const orderDetails = await getOrderById(id);
+          const [orderDetails, existingFeedback] = await Promise.all([
+            getOrderById(id),
+            getFeedbackByOrderId(id),
+          ]);
           setOrder(orderDetails);
+          setFeedback(existingFeedback);
         } catch (error) {
           console.error("Erro ao buscar detalhes do pedido:", error);
           Alert.alert("Erro", "Não foi possível carregar os detalhes do pedido.");
@@ -143,7 +154,55 @@ export default function OrderDetailsScreen() {
         <View style={styles.actionsContainer}>
           {renderActionButtons()}
         </View>
+        {order.status === 'Concluído' && (
+          <View style={styles.feedbackSection}>
+            {feedback ? (
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Sua Avaliação ({feedback.rating}/5 ★)</Text>
+                {feedback.tags.length > 0 && (
+                  <Text style={styles.infoText}>{feedback.tags.join(' • ')}</Text>
+                )}
+                {feedback.comment ? (
+                  <Text style={styles.feedbackComment}>{feedback.comment}</Text>
+                ) : null}
+              </View>
+            ) : (
+              <TouchableOpacity
+                style={styles.feedbackButton}
+                onPress={() => setFeedbackModalVisible(true)}
+              >
+                <FontAwesome5 name="star" size={18} color="#FBBF24" />
+                <Text style={styles.feedbackButtonText}>Avaliar Entrega</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
       </ScrollView>
+      <FeedbackModal
+        visible={feedbackModalVisible}
+        onClose={() => setFeedbackModalVisible(false)}
+        submitting={submittingFeedback}
+        onSubmit={async ({ rating, tags, comment }) => {
+          setSubmittingFeedback(true);
+          try {
+            const saved = await createFeedback({
+              order_id: order.id,
+              user_id: user?.id ?? null,
+              rating,
+              tags,
+              comment,
+            });
+            setFeedback(saved);
+            setFeedbackModalVisible(false);
+            Alert.alert('Obrigado!', 'Sua avaliação foi registrada.');
+          } catch (error) {
+            console.error('Erro ao salvar feedback:', error);
+            Alert.alert('Erro', 'Não foi possível salvar sua avaliação.');
+          } finally {
+            setSubmittingFeedback(false);
+          }
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -166,4 +225,8 @@ const styles = StyleSheet.create({
     actionButton: { flexDirection: 'row', backgroundColor: '#34D399', padding: 16, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
     actionButtonText: { color: '#1A202C', fontSize: 18, fontWeight: 'bold', marginLeft: 10 },
     completedButton: { backgroundColor: '#2D3748' },
+    feedbackSection: { marginTop: 12 },
+    feedbackButton: { flexDirection: 'row', backgroundColor: '#1A202C', borderWidth: 1, borderColor: '#34D399', padding: 16, marginHorizontal: 16, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+    feedbackButtonText: { color: '#34D399', fontSize: 16, fontWeight: 'bold', marginLeft: 10 },
+    feedbackComment: { color: '#CBD5E0', fontSize: 14, marginTop: 6 },
 });
