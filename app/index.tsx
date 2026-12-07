@@ -111,6 +111,14 @@ const LoginScreen = () => {
               Não tem conta? Cadastre-se
             </Text>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.linkButton}
+            onPress={() => router.push("/forgot-password")}
+            disabled={loading}
+          >
+            <Text style={styles.linkText}>Esqueci minha senha</Text>
+          </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
