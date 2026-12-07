@@ -1,6 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 import { Order, OrderPayload } from '../types/order'; // Supondo que você tenha esses tipos
 import { User } from '../types/user'; // Supondo que você tenha esses tipos
+import { CreateFeedbackInput, Feedback } from '../types/feedback';
 
 // Abre o banco de dados de forma síncrona. 
 // O objeto 'db' fica disponível para todas as funções neste arquivo.
@@ -24,6 +25,17 @@ export const initDatabase = async () => {
       payload TEXT NOT NULL,
       status TEXT NOT NULL,
       "scheduled_for" TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS feedbacks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_id TEXT NOT NULL UNIQUE,
+      user_id INTEGER,
+      rating INTEGER NOT NULL,
+      tags TEXT NOT NULL,
+      comment TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (order_id) REFERENCES orders(id)
     );
   `);
   console.log("Banco de dados inicializado com sucesso!");
@@ -119,4 +131,48 @@ export const getActiveOrdersCount = async (): Promise<number> => {
   const result = await db.getFirstAsync<{ count: number }>(query);
   
   return result?.count ?? 0;
+};
+
+// --- FUNÇÕES DE FEEDBACK ---
+export const createFeedback = async (input: CreateFeedbackInput): Promise<Feedback> => {
+  const createdAt = new Date().toISOString();
+  const tagsJson = JSON.stringify(input.tags);
+  const comment = input.comment?.trim() ?? '';
+  const userId = input.user_id ?? null;
+
+  const result = await db.runAsync(
+    'INSERT INTO feedbacks (order_id, user_id, rating, tags, comment, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    [input.order_id, userId, input.rating, tagsJson, comment, createdAt]
+  );
+
+  return {
+    id: result.lastInsertRowId,
+    order_id: input.order_id,
+    user_id: userId,
+    rating: input.rating,
+    tags: input.tags,
+    comment,
+    created_at: createdAt,
+  };
+};
+
+export const getFeedbackByOrderId = async (orderId: string): Promise<Feedback | null> => {
+  const row = await db.getFirstAsync<{
+    id: number;
+    order_id: string;
+    user_id: number | null;
+    rating: number;
+    tags: string;
+    comment: string;
+    created_at: string;
+  }>('SELECT * FROM feedbacks WHERE order_id = ?', [orderId]);
+
+  if (!row) {
+    return null;
+  }
+
+  return {
+    ...row,
+    tags: JSON.parse(row.tags) as string[],
+  };
 };
