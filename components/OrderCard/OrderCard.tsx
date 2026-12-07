@@ -79,12 +79,12 @@ export const OrderCard = ({ order }: OrderCardProps) => {
 
       {/* Grade de Detalhes Adicionais */}
       <View style={styles.detailsGrid}>
-        <DetailItem label="Customer:" value={payload.customer_name} />
-        <DetailItem label="POD Required:" value="Photo" />
-        <DetailItem label="ETA:" value="2m 13s" />
-        <DetailItem label="Date Scheduled:" value={order.scheduled_for} />
-        <DetailItem label="Dispatched At:" value="Apr 1, 2025 21:40" />
-        <DetailItem label="ECT:" value="Apr 2nd, 2025 12:.." />
+        <DetailItem label="Cliente:" value={payload.customer_name} />
+        <DetailItem label="Comprovante:" value="Foto" />
+        <DetailItem label="Previsão:" value="2m 13s" />
+        <DetailItem label="Agendado para:" value={order.scheduled_for} />
+        <DetailItem label="Despachado em:" value="01/04/2025 21:40" />
+        <DetailItem label="Entrega prevista:" value="02/04/2025 12:00" />
       </View>
     </View>
   );
