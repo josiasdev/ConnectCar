@@ -64,14 +64,28 @@ Se você quiser rodar este projeto localmente, siga os passos abaixo.
 
 3.  **Instale as dependências:**
     ```bash
-    npm install
+    npm ci --legacy-peer-deps
+    ```
+    Caso não tenha o `package-lock.json` sincronizado ou prefira instalar normalmente:
+    ```bash
+    npm install --legacy-peer-deps
     ```
 
 4.  **Execute o projeto:**
+    * **Mobile (Expo Go / Emulador):**
+      ```bash
+      npx expo start
+      ```
+      Escaneie o QR Code com o aplicativo Expo Go no celular ou pressione `a` (Android) / `i` (iOS).
+    * **Web (preview em viewport mobile):**
+      ```bash
+      npx expo start --web
+      ```
+
+5.  **Solução rápida caso alguma dependência do Expo dê conflito:**
     ```bash
-    npx expo start
+    npx expo install --npm --fix
     ```
-    Isso iniciará o servidor de desenvolvimento do Expo. Você pode então escanear o QR Code com o aplicativo Expo Go no seu celular para abrir o ConnectCar.
 
 ## Estrutura de Pastas
 
