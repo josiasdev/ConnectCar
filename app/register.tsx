@@ -15,11 +15,13 @@ import tw from "twrnc";
 import Logo from "../components/Logo/Logo";
 
 import {addUser } from "../services/database";
+import { UserRole } from "../types/user";
 
 const RegisterScreen = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState<UserRole>("driver");
   const [loading, setLoading] = useState(false);
 
   const router = useRouter();
@@ -34,7 +36,7 @@ const RegisterScreen = () => {
 
     setLoading(true);
     try {
-      await addUser(name, email, password);
+      await addUser(name, email, password, role);
       Alert.alert("Sucesso", "Usuário cadastrado com sucesso!",
         [{ text: "OK", onPress: () => router.replace("/")}]
       );
@@ -102,6 +104,40 @@ const RegisterScreen = () => {
           placeholderTextColor="#aaa"
           editable={!loading}
         />
+      </View>
+
+      <View style={tw`w-full mb-5`}>
+        <Text style={tw`text-white mb-2`}>Perfil:</Text>
+        <View style={tw`flex-row gap-3`}>
+          <TouchableOpacity
+            style={tw.style(
+              `flex-1 p-3 rounded-lg border`,
+              role === "driver"
+                ? "bg-green-600 border-green-400"
+                : "bg-gray-800 border-gray-600"
+            )}
+            onPress={() => setRole("driver")}
+            disabled={loading}
+          >
+            <Text style={tw`text-white text-center font-semibold`}>
+              Motorista
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={tw.style(
+              `flex-1 p-3 rounded-lg border`,
+              role === "client"
+                ? "bg-green-600 border-green-400"
+                : "bg-gray-800 border-gray-600"
+            )}
+            onPress={() => setRole("client")}
+            disabled={loading}
+          >
+            <Text style={tw`text-white text-center font-semibold`}>
+              Remetente
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <TouchableOpacity

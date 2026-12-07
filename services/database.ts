@@ -1,6 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { Order, OrderPayload } from '../types/order'; // Supondo que você tenha esses tipos
-import { User } from '../types/user'; // Supondo que você tenha esses tipos
+import { User, UserRole } from '../types/user'; // Supondo que você tenha esses tipos
 import { CreateFeedbackInput, Feedback } from '../types/feedback';
 
 // Abre o banco de dados de forma síncrona. 
@@ -17,7 +17,10 @@ export const initDatabase = async () => {
       id INTEGER PRIMARY KEY NOT NULL,
       name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
-      password TEXT NOT NULL
+      password TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'driver',
+      phone TEXT DEFAULT '',
+      address TEXT DEFAULT ''
     );
 
     CREATE TABLE IF NOT EXISTS orders (
@@ -38,15 +41,49 @@ export const initDatabase = async () => {
       FOREIGN KEY (order_id) REFERENCES orders(id)
     );
   `);
+  const alterStatements = [
+    "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'driver'",
+    "ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN address TEXT DEFAULT ''",
+  ];
+  for (const sql of alterStatements) {
+    try {
+      await db.execAsync(sql);
+    } catch {
+      // Coluna já existe no banco local
+    }
+  }
   console.log("Banco de dados inicializado com sucesso!");
 };
 
 // --- FUNÇÕES DE USUÁRIO (Mantidas como você fez) ---
-export const addUser = async (name: string, email: string, password: string) => {
+export const addUser = async (
+  name: string,
+  email: string,
+  password: string,
+  role: UserRole = 'driver'
+) => {
   return await db.runAsync(
-    'INSERT INTO users (name, email, password) VALUES (?, ?, ?)',
-    [name, email, password]
+    'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
+    [name, email, password, role]
   );
+};
+
+export const updateUserProfile = async (
+  userId: number,
+  data: { name: string; phone: string; address: string }
+) => {
+  return await db.runAsync(
+    'UPDATE users SET name = ?, phone = ?, address = ? WHERE id = ?',
+    [data.name, data.phone, data.address, userId]
+  );
+};
+
+export const resetPasswordByEmail = async (email: string, newPassword: string) => {
+  return await db.runAsync('UPDATE users SET password = ? WHERE email = ?', [
+    newPassword,
+    email,
+  ]);
 };
 
 export const updateUserName = async (userId: number, newName: string) => {
