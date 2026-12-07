@@ -1,18 +1,47 @@
-import React from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  Alert 
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  TextInput,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { useAuth } from '../../app/_layout'; // Importando nosso hook de autenticação
+import { updateUserProfile } from '../../services/database';
 
 export default function AccountScreen() {
   // 1. Pegamos os dados do usuário e a função signOut do nosso contexto global
   const { user, signOut } = useAuth();
+  const [name, setName] = useState(user?.name ?? '');
+  const [phone, setPhone] = useState(user?.phone ?? '');
+  const [address, setAddress] = useState(user?.address ?? '');
+  const [saving, setSaving] = useState(false);
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    if (!name.trim()) {
+      Alert.alert('Erro', 'O nome não pode ficar vazio.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateUserProfile(user.id, {
+        name: name.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+      });
+      Alert.alert('Sucesso', 'Dados atualizados com sucesso!');
+    } catch (error) {
+      console.error('Erro ao atualizar perfil:', error);
+      Alert.alert('Erro', 'Não foi possível atualizar os dados.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   // Função para confirmar e executar o logout
   const handleSignOut = () => {
@@ -42,14 +71,57 @@ export default function AccountScreen() {
     <SafeAreaView style={styles.container}>
       <Text style={styles.header}>Minha Conta</Text>
       
-      <View style={styles.content}>
-        <View style={styles.userInfoCard}>
-          <View style={styles.avatar}>
-            <FontAwesome5 name="user-alt" size={40} color="#34D399" />
+      <ScrollView contentContainerStyle={styles.content}>
+        <View>
+          <View style={styles.userInfoCard}>
+            <View style={styles.avatar}>
+              <FontAwesome5 name="user-alt" size={40} color="#34D399" />
+            </View>
+            <View>
+              <Text style={styles.userName}>{name || user.name}</Text>
+              <Text style={styles.userEmail}>{user.email}</Text>
+              <Text style={styles.userRole}>
+                {user.role === 'client' ? 'Remetente' : 'Motorista'}
+              </Text>
+            </View>
           </View>
-          <View>
-            <Text style={styles.userName}>{user.name}</Text>
-            <Text style={styles.userEmail}>{user.email}</Text>
+
+          <View style={styles.formCard}>
+            <Text style={styles.sectionTitle}>Atualizar Dados</Text>
+            <Text style={styles.label}>Nome</Text>
+            <TextInput
+              style={styles.input}
+              value={name}
+              onChangeText={setName}
+              placeholder="Seu nome"
+              placeholderTextColor="#718096"
+            />
+            <Text style={styles.label}>Telefone</Text>
+            <TextInput
+              style={styles.input}
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="(00) 00000-0000"
+              placeholderTextColor="#718096"
+              keyboardType="phone-pad"
+            />
+            <Text style={styles.label}>Endereço</Text>
+            <TextInput
+              style={styles.input}
+              value={address}
+              onChangeText={setAddress}
+              placeholder="Rua, número, cidade"
+              placeholderTextColor="#718096"
+            />
+            <TouchableOpacity
+              style={styles.saveButton}
+              onPress={handleSaveProfile}
+              disabled={saving}
+            >
+              <Text style={styles.saveButtonText}>
+                {saving ? 'Salvando...' : 'Salvar Alterações'}
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -58,7 +130,7 @@ export default function AccountScreen() {
           <FontAwesome5 name="sign-out-alt" size={20} color="#EF4444" />
           <Text style={styles.logoutButtonText}>Sair</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -104,6 +176,48 @@ const styles = StyleSheet.create({
     color: '#A0AEC0',
     fontSize: 16,
     marginTop: 4,
+  },
+  userRole: {
+    color: '#34D399',
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 4,
+  },
+  formCard: {
+    backgroundColor: '#1A202C',
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 16,
+    gap: 8,
+  },
+  sectionTitle: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  label: {
+    color: '#A0AEC0',
+    fontSize: 13,
+  },
+  input: {
+    backgroundColor: '#2D3748',
+    color: 'white',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 15,
+  },
+  saveButton: {
+    backgroundColor: '#34D399',
+    borderRadius: 10,
+    padding: 14,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  saveButtonText: {
+    color: '#0A0F1E',
+    fontSize: 15,
+    fontWeight: 'bold',
   },
   logoutButton: {
     backgroundColor: 'rgba(239, 68, 68, 0.1)', // Fundo vermelho transparente
