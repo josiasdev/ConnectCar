@@ -37,9 +37,14 @@ const RegisterScreen = () => {
     setLoading(true);
     try {
       await addUser(name, email, password, role);
-      Alert.alert("Sucesso", "Usuário cadastrado com sucesso!",
-        [{ text: "OK", onPress: () => router.replace("/")}]
-      );
+      if (Platform.OS === "web") {
+        window.alert("Usuário cadastrado com sucesso!");
+        router.replace("/");
+      } else {
+        Alert.alert("Sucesso", "Usuário cadastrado com sucesso!",
+          [{ text: "OK", onPress: () => router.replace("/")}]
+        );
+      }
     } catch (error: any) {
       console.error(error);
       if (error.message.includes("UNIQUE constraint failed")) {
@@ -158,7 +163,7 @@ const RegisterScreen = () => {
       </TouchableOpacity>
       <TouchableOpacity
         style={tw`p-4`}
-        onPress={() => router.push("/")}
+        onPress={() => router.replace("/")}
         disabled={loading}
       >
         <Text style={tw`text-blue-300 text-center`}>

@@ -117,7 +117,7 @@ export default function ForgotPasswordScreen() {
 
       <TouchableOpacity
         style={tw`p-4`}
-        onPress={() => router.back()}
+        onPress={() => router.replace("/")}
         disabled={loading}
       >
         <Text style={tw`text-blue-300 text-center`}>Voltar para o Login</Text>
