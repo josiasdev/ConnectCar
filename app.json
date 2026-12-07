@@ -42,7 +42,11 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.github.josiasdev.connectcar",
-      
+      "config": {
+        "googleMaps": {
+          "apiKey": "[GCP_API_KEY]"
+        }
+      }
     }
   }
 }
