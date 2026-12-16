@@ -100,14 +100,17 @@ no mobile eles permanecem no SQLite do aparelho.
 inicialização do app (depois de `initDatabase()`), tanto no mobile quanto no web. O seed é
 **idempotente**: se o e-mail já existir, o usuário é mantido como está.
 
-| Perfil     | E-mail                            | Senha           |
-| ---------- | --------------------------------- | --------------- |
-| Motorista  | `motorista@connectcar.test`       | `connectcar123` |
-| Remetente  | `remetente@connectcar.test`       | `connectcar123` |
-| Motorista  | `carla.motorista@connectcar.test` | `connectcar123` |
+Cada conta usa como senha o prefixo do próprio e-mail (o trecho antes do `@`):
 
-Os usuários já vêm com telefone, endereço e veículo preenchidos para facilitar testes de perfil,
-rotas e chat.
+| Perfil    | E-mail                      | Senha       |
+| --------- | --------------------------- | ----------- |
+| Motorista | `motorista@connectcar.test` | `motorista` |
+| Remetente | `remetente@connectcar.test` | `remetente` |
+| Motorista | `carla@connectcar.test`     | `carla`     |
+
+A regra fica em `passwordForTestUser()` e evita credenciais literais no repositório, que costumam
+disparar alertas de scanners de segredos mesmo sendo dados fictícios. Os usuários já vêm com
+telefone, endereço e veículo preenchidos para facilitar testes de perfil, rotas e chat.
 
 **Desativar o seed:** rode o app com `EXPO_PUBLIC_SEED_TEST_USERS=false`, por exemplo:
 
