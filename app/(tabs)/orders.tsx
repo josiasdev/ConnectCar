@@ -26,12 +26,15 @@ import { getOrders, addOrder } from '../../services/database';
 import { Order, OrderPayload } from '../../types/order'; // Certifique-se que o caminho está correto
 
 import { OrderCard } from '../../components/OrderCard/OrderCard'; // Certifique-se que o caminho está correto
+import { useAuth } from '../../app/_layout';
 
 // Função para formatar a data como YYYY-MM-DD
 
 const formatDate = (date: Date) => date.toISOString().split('T')[0];
 
 export default function OrdersScreen() {
+  const { user } = useAuth();
+  const isDriver = user?.role !== 'client';
   const [orders, setOrders] = useState<Order[]>([]);
 
   const [loading, setLoading] = useState(true);
@@ -107,7 +110,7 @@ export default function OrdersScreen() {
 
       await addOrder(orderId, payload, formatDate(selectedDate));
 
-      Alert.alert('Sucesso!', 'Novo pedido criado.');
+      Alert.alert('Sucesso!', 'Rota cadastrada com sucesso.');
 
       setModalVisible(false);
 
@@ -189,10 +192,11 @@ export default function OrdersScreen() {
       )}
 
       {/* Botão Flutuante (FAB) */}
-
-      <TouchableOpacity style={styles.fab} onPress={() => setModalVisible(true)}>
-        <FontAwesome5 name="plus" size={20} color="white" />
-      </TouchableOpacity>
+      {isDriver && (
+        <TouchableOpacity style={styles.fab} onPress={() => setModalVisible(true)}>
+          <FontAwesome5 name="plus" size={20} color="white" />
+        </TouchableOpacity>
+      )}
 
       {/* ----- INÍCIO DO CÓDIGO DO MODAL ----- */}
 
@@ -205,7 +209,7 @@ export default function OrdersScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.modalContainer}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Criar Novo Pedido</Text>
+            <Text style={styles.modalTitle}>Cadastrar Rota</Text>
 
             <TextInput
               placeholder="Nome do Cliente"

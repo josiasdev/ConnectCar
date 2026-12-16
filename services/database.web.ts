@@ -60,9 +60,13 @@ export const findUserByEmail = async (email: string): Promise<User | null> => {
   return users.find((u) => u.email === email) ?? null;
 };
 
-export const addOrder = async (payload: OrderPayload, scheduledFor: string): Promise<Order> => {
+export const addOrder = async (
+  orderId: string,
+  payload: OrderPayload,
+  scheduledFor: string
+): Promise<Order> => {
   const order: Order = {
-    id: `ORD-${Date.now()}`,
+    id: orderId,
     payload,
     status: 'Pendente',
     scheduled_for: scheduledFor,
