@@ -49,8 +49,11 @@ funcional com **Expo + React Native**, dados **100% locais** e **sem nenhum serv
 - **Recuperação de acesso e perfil:** redefinição de senha por e-mail cadastrado e edição de
   nome, telefone, endereço, veículo e papel.
 - **Perfil por papel (motorista/remetente):** cadastro e conta com variantes para cada papel.
-- **Cadastro de rotas (motorista):** registro de rota/pedido com cliente, origem e destino.
+- **Cadastro de rotas (motorista):** registro de rota/pedido com cliente, origem e destino;
+  endereços geocodificados com coordenadas reais (`lat`/`lng`) via Nominatim/OSM.
 - **Busca de rotas:** filtro local por origem, destino ou cliente, sem APIs pagas.
+- **Busca por proximidade:** filtro “perto de mim” com raio de 5/10/20 km e ordenação por
+  distância até o ponto de coleta (Haversine), usando a localização atual do dispositivo.
 - **Chat por pedido:** conversa motorista ↔ remetente no contexto do pedido (local/assíncrona).
 - **Feedback pós-entrega:** avaliação de 1 a 5 estrelas, tags e comentário, persistida localmente.
 - **Rating geral:** resumo agregado no perfil (média aritmética simples + contagem).
@@ -58,7 +61,6 @@ funcional com **Expo + React Native**, dados **100% locais** e **sem nenhum serv
 
 ### Planejadas
 
-- Geocoding e busca geográfica avançada (provider gratuito, sem chave fixa no código).
 - Chat em tempo real com push (requer decisão de infraestrutura).
 - Rating por motorista/rota e métricas avançadas.
 - Separação completa das entidades “rota” e “remessa/pedido”.
@@ -80,8 +82,9 @@ funcional com **Expo + React Native**, dados **100% locais** e **sem nenhum serv
 
 ## Persistência e autenticação local
 
-O app não usa backend. A camada de dados fica em `services/` e o Metro escolhe a implementação de
-acordo com a plataforma:
+O app não usa backend próprio. As únicas chamadas externas são as consultas opcionais de
+geocoding aos provedores públicos sem chave descritos abaixo. A camada de dados fica em
+`services/` e o Metro escolhe a implementação de acordo com a plataforma:
 
 | Plataforma      | Arquivo                   | Como funciona                                                                 |
 | --------------- | ------------------------- | ----------------------------------------------------------------------------- |
@@ -123,6 +126,37 @@ EXPO_PUBLIC_SEED_TEST_USERS=false npx expo start
 - **Mobile:** desinstale o app (ou limpe os dados do aplicativo) e abra de novo.
 - **Web:** recarregue a página — o store em memória é reiniciado e o seed roda novamente.
 
+## Geocoding e busca por proximidade
+
+O geocoding fica isolado em `services/geocoding.ts` e usa apenas provedores públicos **sem chave de
+API** (nenhum token ou segredo no código ou em `.env`):
+
+| Função                                      | Uso                                                               |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| `searchPlaces(query, { limit, near })`      | autocomplete/endereço → coordenadas (`{ label, address, lat, lng }`) |
+| `reverseGeocode(lat, lng)`                  | coordenadas → endereço aproximado (usado no dashboard)            |
+
+- **Provider padrão:** Nominatim (`https://nominatim.openstreetmap.org`), com `User-Agent`
+  identificável, timeout de 8 s e `Accept-Language: pt-BR`.
+- **Fallback opcional:** Photon (`https://photon.komoot.io`), acionado automaticamente se o
+  Nominatim falhar (429, erro de rede ou timeout).
+- **Limites e política de uso:** o Nominatim pede no máximo 1 requisição por segundo. Para respeitar
+  isso, o cadastro de rota usa debounce de 400 ms, só busca com 3+ caracteres, pede no máximo 5
+  sugestões e ignora respostas de buscas antigas. O dashboard só faz reverse geocoding quando o
+  veículo se move 150 m ou a cada 60 s.
+- **Falhas e modo manual:** se a busca falhar ou exceder o rate limit (HTTP 429), o app mostra um
+  aviso e mantém o campo editável para digitação manual; a lista de sugestões fica vazia.
+- **Cadastro de rota:** ao selecionar uma sugestão, o app preenche o endereço e as coordenadas reais
+  de coleta e entrega. O salvamento exige que as duas sugestões tenham sido selecionadas (sem
+  coordenadas fixas).
+- **Busca por proximidade:** a lista de pedidos mantém o filtro por texto e ganha o botão “Perto de
+  mim”, com raio de 5/10/20 km. A ordenação/filtro usam a distância Haversine
+  (`haversine-distance`) entre a posição atual (`expo-location`) e o ponto de coleta do pedido.
+  Sem permissão de localização, o app avisa e a busca por texto continua funcionando normalmente.
+
+Como os endpoints públicos podem mudar ou ficar instáveis, altere o provider apenas em
+`services/geocoding.ts`. Em produção, considere um provider com SLA ou um proxy próprio com cache.
+
 ## Como rodar
 
 ### Pré-requisitos
@@ -156,7 +190,8 @@ No `expo start`, escaneie o QR Code com o Expo Go ou pressione `a` (Android) / `
 web abre em um viewport de celular (430 px), simulando o app no navegador.
 
 > Sem backend pago e sem chave de Google Maps/Places: o mapa usa o provider padrão da plataforma e,
-> no web, um fallback em `components/RouteMap/RouteMap.web.tsx`.
+> no web, um fallback em `components/RouteMap/RouteMap.web.tsx`. O geocoding usa Nominatim/Photon
+> públicos, também sem chave.
 
 ### Scripts do projeto
 
@@ -190,6 +225,7 @@ npx expo install --fix
 ├── services/
 │   ├── database.ts       # SQLite (mobile)
 │   ├── database.web.ts   # Store em memória (web)
+│   ├── geocoding.ts      # Geocoding público (Nominatim + fallback Photon, sem chave)
 │   └── testUsers.ts      # Seed de usuários de teste (mobile + web)
 ├── types/                # Tipos de domínio (user, order, feedback, chat)
 ├── assets/               # Ícones, splash e logo
