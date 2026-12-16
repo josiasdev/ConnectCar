@@ -15,9 +15,7 @@ import {
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useFocusEffect } from '@react-navigation/native';
-
-import { Link } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
 
 import { FontAwesome5 } from '@expo/vector-icons';
 
