@@ -1,10 +1,15 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, StyleSheet, Switch, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import * as Location from 'expo-location';
+import haversine from 'haversine-distance';
 import Logo from '@/components/Logo/Logo';
 import { getActiveOrdersCount } from '../../services/database';
+import { reverseGeocode } from '../../services/geocoding';
+
+const MIN_MOVE_METERS_FOR_REVERSE = 150;
+const MIN_INTERVAL_MS_FOR_REVERSE = 60000;
 
 export default function DashboardScreen() {
   // Estado para controlar se o tracking está ligado ou desligado
@@ -17,6 +22,52 @@ export default function DashboardScreen() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [activeOrdersCount, setActiveOrdersCount] = useState(0);
+
+  const [approxAddress, setApproxAddress] = useState<string | null>(null);
+
+  const lastReverse = useRef<{ lat: number; lng: number; at: number } | null>(null);
+
+  // Endereço aproximado da posição atual (opcional, não bloqueia o tracking).
+  useEffect(() => {
+    if (!location) {
+      return;
+    }
+
+    const { latitude, longitude } = location.coords;
+    const now = Date.now();
+    const last = lastReverse.current;
+    if (last) {
+      const movedMeters = haversine(
+        { lat: latitude, lng: longitude },
+        { lat: last.lat, lng: last.lng }
+      );
+      if (
+        movedMeters < MIN_MOVE_METERS_FOR_REVERSE &&
+        now - last.at < MIN_INTERVAL_MS_FOR_REVERSE
+      ) {
+        return;
+      }
+    }
+
+    lastReverse.current = { lat: latitude, lng: longitude, at: now };
+    let cancelled = false;
+
+    reverseGeocode(latitude, longitude)
+      .then((place) => {
+        if (!cancelled) {
+          setApproxAddress(place?.label ?? null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setApproxAddress(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [location]);
 
   useFocusEffect(
     useCallback(() => {
@@ -91,7 +142,10 @@ export default function DashboardScreen() {
             trackColor={{ false: '#3e3e3e', true: '#34D399' }}
             thumbColor={isTrackingEnabled ? '#f5dd4b' : '#f4f3f4'}
             onValueChange={() => {
-              if (isTrackingEnabled) setLocation(null);
+              if (isTrackingEnabled) {
+                setLocation(null);
+                setApproxAddress(null);
+              }
               setIsTrackingEnabled((previousState) => !previousState);
             }}
             value={isTrackingEnabled}
@@ -130,6 +184,14 @@ export default function DashboardScreen() {
                 <Text style={styles.value}>{location.coords.heading?.toFixed(0) ?? 'N/A'}°</Text>
               </View>
             </View>
+            {approxAddress && (
+              <View style={styles.approxAddress}>
+                <Text style={styles.label}>Endereço aproximado:</Text>
+                <Text style={styles.value} numberOfLines={2}>
+                  {approxAddress}
+                </Text>
+              </View>
+            )}
           </>
         )}
       </View>
@@ -178,4 +240,5 @@ const styles = StyleSheet.create({
   },
   metricValue: { color: 'white', fontSize: 32, fontWeight: 'bold', marginTop: 8 },
   errorText: { color: '#F56565', textAlign: 'center', marginTop: 10, padding: 10 },
+  approxAddress: { marginTop: 12 },
 });
