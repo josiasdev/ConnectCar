@@ -39,7 +39,7 @@ produto) a motoristas que já vão passar pelo mesmo caminho.
 funcional com **Expo + React Native**, dados **100% locais** e **sem nenhum serviço pago**.
 
 > **Status:** protótipo/MVP em desenvolvimento. Não há backend, autenticação remota nem criptografia
-> de senhas — os dados vivem apenas no dispositivo (ou na memória, no preview web).
+> de senhas: os dados vivem apenas no dispositivo (ou na memória, no preview web).
 
 ## Funcionalidades
 
@@ -93,7 +93,7 @@ geocoding aos provedores públicos sem chave descritos abaixo. A camada de dados
 
 Tabelas criadas na inicialização: `users`, `orders`, `feedbacks` e `messages`.
 
-O login (`app/_layout.tsx`) busca o usuário por e-mail e compara a senha em texto puro — suficiente
+O login (`app/_layout.tsx`) busca o usuário por e-mail e compara a senha em texto puro, o que é suficiente
 para o protótipo local, **não** para produção. No web, cadastros e pedidos desaparecem ao recarregar;
 no mobile eles permanecem no SQLite do aparelho.
 
@@ -124,7 +124,7 @@ EXPO_PUBLIC_SEED_TEST_USERS=false npx expo start
 **Recriar os usuários:**
 
 - **Mobile:** desinstale o app (ou limpe os dados do aplicativo) e abra de novo.
-- **Web:** recarregue a página — o store em memória é reiniciado e o seed roda novamente.
+- **Web:** recarregue a página. O store em memória é reiniciado e o seed roda novamente.
 
 ## Geocoding e busca por proximidade
 
