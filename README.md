@@ -71,7 +71,7 @@ Se você quiser rodar este projeto localmente, siga os passos abaixo.
     npm install --legacy-peer-deps
     ```
 
-4.  **Execute o projeto:**
+4.  **Execute o projeto (100% gratuito, sem chaves pagas):**
     * **Mobile (Expo Go / Emulador):**
       ```bash
       npx expo start
@@ -81,10 +81,20 @@ Se você quiser rodar este projeto localmente, siga os passos abaixo.
       ```bash
       npx expo start --web
       ```
+    * **Build Android local (grátis, sem EAS):** requer Android SDK instalado.
+      ```bash
+      npx expo run:android
+      ```
+    * **Export web estático (deploy grátis em Vercel/Netlify/GitHub Pages):**
+      ```bash
+      npx expo export -p web
+      ```
+
+> Sem backend pago: os dados ficam no SQLite local. Sem Google Maps/Places API key: o mapa usa provider padrão e a versão web usa fallback.
 
 5.  **Solução rápida caso alguma dependência do Expo dê conflito:**
     ```bash
-    npx expo install --npm --fix
+    npx expo install --fix
     ```
 
 ## Estrutura de Pastas

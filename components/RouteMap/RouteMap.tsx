@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE, Region } from 'react-native-maps';
+import MapView, { Marker, Region } from 'react-native-maps';
 
 export type RouteMapProps = {
   style?: StyleProp<ViewStyle>;
@@ -18,12 +18,7 @@ export function RouteMap({
   scrollEnabled = true,
 }: RouteMapProps) {
   return (
-    <MapView
-      style={style}
-      initialRegion={initialRegion}
-      scrollEnabled={scrollEnabled}
-      provider={PROVIDER_GOOGLE}
-    >
+    <MapView style={style} initialRegion={initialRegion} scrollEnabled={scrollEnabled}>
       <Marker coordinate={pickup} title="Coleta" pinColor="green" />
       <Marker coordinate={dropoff} title="Entrega" pinColor="red" />
     </MapView>
