@@ -41,6 +41,20 @@ funcional com **Expo + React Native**, dados **100% locais** e **sem nenhum serv
 > **Status:** protótipo/MVP em desenvolvimento. Não há backend, autenticação remota nem criptografia
 > de senhas: os dados vivem apenas no dispositivo (ou na memória, no preview web).
 
+## Telas
+
+| Login | Cadastro | Esqueci a senha |
+| :---: | :---: | :---: |
+| <img src="./screenshots/01-login.png" alt="Tela de login" width="240" /> | <img src="./screenshots/02-cadastro.png" alt="Tela de cadastro" width="240" /> | <img src="./screenshots/03-esqueci-senha.png" alt="Tela de esqueci a senha" width="240" /> |
+
+| Dashboard | Pedidos | Novo pedido |
+| :---: | :---: | :---: |
+| <img src="./screenshots/04-dashboard.png" alt="Tela de dashboard" width="240" /> | <img src="./screenshots/05-pedidos.png" alt="Tela de pedidos" width="240" /> | <img src="./screenshots/06-novo-pedido.png" alt="Tela de novo pedido" width="240" /> |
+
+| Detalhes do pedido | Conta |
+| :---: | :---: |
+| <img src="./screenshots/07-detalhes-pedido.png" alt="Tela de detalhes do pedido" width="240" /> | <img src="./screenshots/08-conta.png" alt="Tela de conta" width="240" /> |
+
 ## Funcionalidades
 
 ### Implementadas (MVP)
