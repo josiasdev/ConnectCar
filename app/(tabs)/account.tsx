@@ -19,6 +19,8 @@ export default function AccountScreen() {
   const [name, setName] = useState(user?.name ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [address, setAddress] = useState(user?.address ?? '');
+  const [vehicle, setVehicle] = useState(user?.vehicle ?? '');
+  const [role, setRole] = useState<'driver' | 'client'>(user?.role === 'client' ? 'client' : 'driver');
   const [saving, setSaving] = useState(false);
 
   const handleSaveProfile = async () => {
@@ -33,6 +35,8 @@ export default function AccountScreen() {
         name: name.trim(),
         phone: phone.trim(),
         address: address.trim(),
+        vehicle: vehicle.trim(),
+        role,
       });
       Alert.alert('Sucesso', 'Dados atualizados com sucesso!');
     } catch (error) {
@@ -81,13 +85,29 @@ export default function AccountScreen() {
               <Text style={styles.userName}>{name || user.name}</Text>
               <Text style={styles.userEmail}>{user.email}</Text>
               <Text style={styles.userRole}>
-                {user.role === 'client' ? 'Remetente' : 'Motorista'}
+                {role === 'client' ? 'Remetente' : 'Motorista'}
               </Text>
             </View>
           </View>
 
           <View style={styles.formCard}>
-            <Text style={styles.sectionTitle}>Atualizar Dados</Text>
+            <Text style={styles.sectionTitle}>Perfil ({role === 'client' ? 'Remetente' : 'Motorista'})</Text>
+            <Text style={styles.label}>Tipo de perfil</Text>
+            <View style={styles.roleRow}>
+              <TouchableOpacity
+                style={[styles.roleChip, role === 'driver' && styles.roleChipActive]}
+                onPress={() => setRole('driver')}
+              >
+                <Text style={[styles.roleChipText, role === 'driver' && styles.roleChipTextActive]}>Motorista</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.roleChip, role === 'client' && styles.roleChipActive]}
+                onPress={() => setRole('client')}
+              >
+                <Text style={[styles.roleChipText, role === 'client' && styles.roleChipTextActive]}>Remetente</Text>
+              </TouchableOpacity>
+            </View>
+
             <Text style={styles.label}>Nome</Text>
             <TextInput
               style={styles.input}
@@ -105,14 +125,26 @@ export default function AccountScreen() {
               placeholderTextColor="#718096"
               keyboardType="phone-pad"
             />
-            <Text style={styles.label}>Endereço</Text>
+            <Text style={styles.label}>{role === 'client' ? 'Endereço padrão (coleta/entrega)' : 'Endereço base'}</Text>
             <TextInput
               style={styles.input}
               value={address}
               onChangeText={setAddress}
-              placeholder="Rua, número, cidade"
+              placeholder={role === 'client' ? 'Endereço principal para envios' : 'Cidade/base de operação'}
               placeholderTextColor="#718096"
             />
+            {role === 'driver' && (
+              <>
+                <Text style={styles.label}>Veículo (opcional)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={vehicle}
+                  onChangeText={setVehicle}
+                  placeholder="Ex.: Fiorino branca - ABC1D23"
+                  placeholderTextColor="#718096"
+                />
+              </>
+            )}
             <TouchableOpacity
               style={styles.saveButton}
               onPress={handleSaveProfile}
@@ -218,6 +250,31 @@ const styles = StyleSheet.create({
     color: '#0A0F1E',
     fontSize: 15,
     fontWeight: 'bold',
+  },
+  roleRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 8,
+  },
+  roleChip: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#2D3748',
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: 'center',
+    backgroundColor: '#2D3748',
+  },
+  roleChipActive: {
+    borderColor: '#34D399',
+    backgroundColor: 'rgba(52, 211, 153, 0.12)',
+  },
+  roleChipText: {
+    color: '#A0AEC0',
+    fontWeight: '600',
+  },
+  roleChipTextActive: {
+    color: '#34D399',
   },
   logoutButton: {
     backgroundColor: 'rgba(239, 68, 68, 0.1)', // Fundo vermelho transparente

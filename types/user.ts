@@ -8,5 +8,6 @@ export type User = {
   role?: UserRole;
   phone?: string;
   address?: string;
+  vehicle?: string;
 };
 
