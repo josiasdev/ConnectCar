@@ -56,6 +56,13 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="chat/[orderId]"
+        options={{
+          href: null,
+          title: 'Chat',
+        }}
+      />
     </Tabs>
   );
 }
