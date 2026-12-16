@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { initDatabase, findUserByEmail } from '../services/database'; // MUDANÇA: Importamos a função findUserByEmail
+import { seedTestUsers } from '../services/testUsers';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { User } from '../types/user'; // MUDANÇA: Usaremos nosso tipo User
 
@@ -79,6 +80,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     initDatabase()
+      .then(() => seedTestUsers())
       .then(() => setDbReady(true))
       .catch((e) => console.error("Erro ao inicializar o banco de dados:", e));
   }, []);
