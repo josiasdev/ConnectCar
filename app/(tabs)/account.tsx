@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { useAuth } from '../../app/_layout'; // Importando nosso hook de autenticação
-import { updateUserProfile } from '../../services/database';
+import { getRatingSummary, updateUserProfile } from '../../services/database';
 
 export default function AccountScreen() {
   // 1. Pegamos os dados do usuário e a função signOut do nosso contexto global
@@ -22,6 +22,13 @@ export default function AccountScreen() {
   const [vehicle, setVehicle] = useState(user?.vehicle ?? '');
   const [role, setRole] = useState<'driver' | 'client'>(user?.role === 'client' ? 'client' : 'driver');
   const [saving, setSaving] = useState(false);
+  const [ratingSummary, setRatingSummary] = useState<{ average: number; total: number }>({ average: 0, total: 0 });
+
+  useEffect(() => {
+    getRatingSummary()
+      .then(setRatingSummary)
+      .catch((error) => console.error('Erro ao carregar avaliações:', error));
+  }, []);
 
   const handleSaveProfile = async () => {
     if (!user) return;
@@ -155,6 +162,17 @@ export default function AccountScreen() {
               </Text>
             </TouchableOpacity>
           </View>
+          <View style={styles.ratingCard}>
+            <Text style={styles.sectionTitle}>Avaliações</Text>
+            <Text style={styles.ratingValue}>
+              {ratingSummary.total > 0 ? `${ratingSummary.average.toFixed(1)} / 5` : 'Sem avaliações'}
+            </Text>
+            <Text style={styles.ratingHint}>
+              {ratingSummary.total > 0
+                ? `${ratingSummary.total} avaliação(ões) • média simples (método estilo Uber/iFood)`
+                : 'Após entregas concluídas, as notas 1-5 aparecem aqui.'}
+            </Text>
+          </View>
         </View>
 
         {/* Botão de Logout */}
@@ -275,6 +293,22 @@ const styles = StyleSheet.create({
   },
   roleChipTextActive: {
     color: '#34D399',
+  },
+  ratingCard: {
+    backgroundColor: '#1A202C',
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 16,
+  },
+  ratingValue: {
+    color: '#FBBF24',
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  ratingHint: {
+    color: '#A0AEC0',
+    fontSize: 13,
   },
   logoutButton: {
     backgroundColor: 'rgba(239, 68, 68, 0.1)', // Fundo vermelho transparente
