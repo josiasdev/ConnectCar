@@ -2,6 +2,7 @@ import * as SQLite from 'expo-sqlite';
 import { Order, OrderPayload } from '../types/order'; // Supondo que você tenha esses tipos
 import { User, UserRole } from '../types/user'; // Supondo que você tenha esses tipos
 import { CreateFeedbackInput, Feedback } from '../types/feedback';
+import { ChatMessage, CreateChatMessageInput } from '../types/chat';
 
 // Abre o banco de dados de forma síncrona. 
 // O objeto 'db' fica disponível para todas as funções neste arquivo.
@@ -40,6 +41,15 @@ export const initDatabase = async () => {
       comment TEXT NOT NULL,
       created_at TEXT NOT NULL,
       FOREIGN KEY (order_id) REFERENCES orders(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_id TEXT NOT NULL,
+      sender_name TEXT NOT NULL,
+      sender_role TEXT NOT NULL,
+      message TEXT NOT NULL,
+      created_at TEXT NOT NULL
     );
   `);
   const alterStatements = [
@@ -213,5 +223,28 @@ export const getFeedbackByOrderId = async (orderId: string): Promise<Feedback | 
   return {
     ...row,
     tags: JSON.parse(row.tags) as string[],
+  };
+};
+
+export const getMessagesByOrderId = async (orderId: string): Promise<ChatMessage[]> => {
+  return await db.getAllAsync<ChatMessage>(
+    'SELECT * FROM messages WHERE order_id = ? ORDER BY datetime(created_at) ASC',
+    [orderId]
+  );
+};
+
+export const addMessage = async (input: CreateChatMessageInput): Promise<ChatMessage> => {
+  const createdAt = new Date().toISOString();
+  const result = await db.runAsync(
+    'INSERT INTO messages (order_id, sender_name, sender_role, message, created_at) VALUES (?, ?, ?, ?, ?)',
+    [input.order_id, input.sender_name, input.sender_role, input.message.trim(), createdAt]
+  );
+  return {
+    id: result.lastInsertRowId,
+    order_id: input.order_id,
+    sender_name: input.sender_name,
+    sender_role: input.sender_role,
+    message: input.message.trim(),
+    created_at: createdAt,
   };
 };

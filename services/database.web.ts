@@ -1,12 +1,15 @@
 import { Order, OrderPayload } from '../types/order';
 import { User, UserRole } from '../types/user';
 import { CreateFeedbackInput, Feedback } from '../types/feedback';
+import { ChatMessage, CreateChatMessageInput } from '../types/chat';
 
 const users: User[] = [];
 const orders: Order[] = [];
 const feedbacks: Feedback[] = [];
+const messages: ChatMessage[] = [];
 let nextUserId = 1;
 let nextFeedbackId = 1;
+let nextMessageId = 1;
 
 export const initDatabase = async () => {
   // Web fallback: in-memory store (expo-sqlite wasm is not required on web)
@@ -109,4 +112,23 @@ export const createFeedback = async (input: CreateFeedbackInput): Promise<Feedba
 
 export const getFeedbackByOrderId = async (orderId: string): Promise<Feedback | null> => {
   return feedbacks.find((f) => f.order_id === orderId) ?? null;
+};
+
+export const getMessagesByOrderId = async (orderId: string): Promise<ChatMessage[]> => {
+  return messages
+    .filter((m) => m.order_id === orderId)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+};
+
+export const addMessage = async (input: CreateChatMessageInput): Promise<ChatMessage> => {
+  const msg: ChatMessage = {
+    id: nextMessageId++,
+    order_id: input.order_id,
+    sender_name: input.sender_name,
+    sender_role: input.sender_role,
+    message: input.message.trim(),
+    created_at: new Date().toISOString(),
+  };
+  messages.push(msg);
+  return msg;
 };

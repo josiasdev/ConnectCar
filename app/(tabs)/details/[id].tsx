@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, ActivityIndicator, ScrollView, TouchableOpacity, Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { RouteMap } from '../../../components/RouteMap/RouteMap';
 import { FontAwesome5 } from '@expo/vector-icons';
@@ -126,6 +126,11 @@ export default function OrderDetailsScreen() {
           <FontAwesome5 name="chevron-left" size={20} color="#34D399" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Detalhes do Pedido</Text>
+        <Link href={{ pathname: '/(tabs)/chat/[orderId]', params: { orderId: String(order.id) } }} asChild>
+          <TouchableOpacity style={styles.chatButton}>
+            <FontAwesome5 name="comments" size={18} color="#34D399" />
+          </TouchableOpacity>
+        </Link>
       </View>
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <Text style={styles.orderId}>ID: {order.id}</Text>
@@ -213,6 +218,7 @@ const styles = StyleSheet.create({
     emptyText: { color: '#A0AEC0', fontSize: 18 },
     header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#1A202C' },
     backButton: { padding: 8 },
+    chatButton: { padding: 8, marginLeft: 'auto' },
     headerTitle: { color: 'white', fontSize: 20, fontWeight: 'bold', marginLeft: 16 },
     scrollContainer: { paddingBottom: 40 },
     orderId: { color: '#A0AEC0', fontSize: 16, textAlign: 'center', marginVertical: 16 },
