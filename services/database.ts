@@ -195,6 +195,16 @@ export const createFeedback = async (input: CreateFeedbackInput): Promise<Feedba
   };
 };
 
+export const getRatingSummary = async (): Promise<{ average: number; total: number }> => {
+  const row = await db.getFirstAsync<{ average: number | null; total: number }>(
+    'SELECT AVG(rating) as average, COUNT(*) as total FROM feedbacks'
+  );
+  return {
+    average: row?.average ? Number(row.average) : 0,
+    total: row?.total ?? 0,
+  };
+};
+
 export const getFeedbackByOrderId = async (orderId: string): Promise<Feedback | null> => {
   const row = await db.getFirstAsync<{
     id: number;

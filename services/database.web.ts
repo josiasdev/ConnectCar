@@ -103,6 +103,13 @@ export const createFeedback = async (input: CreateFeedbackInput): Promise<Feedba
   return feedback;
 };
 
+export const getRatingSummary = async (): Promise<{ average: number; total: number }> => {
+  if (feedbacks.length === 0) return { average: 0, total: 0 };
+  const total = feedbacks.length;
+  const average = feedbacks.reduce((sum, f) => sum + f.rating, 0) / total;
+  return { average, total };
+};
+
 export const getFeedbackByOrderId = async (orderId: string): Promise<Feedback | null> => {
   return feedbacks.find((f) => f.order_id === orderId) ?? null;
 };
