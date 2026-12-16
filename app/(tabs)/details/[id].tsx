@@ -3,8 +3,7 @@ import {
   View, Text, StyleSheet, ActivityIndicator, ScrollView, TouchableOpacity, Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import { useFocusEffect } from '@react-navigation/native';
+import { Link, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { RouteMap } from '../../../components/RouteMap/RouteMap';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { createFeedback, getFeedbackByOrderId, getOrderById, updateOrderStatus } from '../../../services/database';
