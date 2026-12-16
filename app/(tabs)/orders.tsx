@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -26,9 +26,126 @@ import { Order, OrderPayload } from '../../types/order'; // Certifique-se que o 
 import { OrderCard } from '../../components/OrderCard/OrderCard'; // Certifique-se que o caminho está correto
 import { useAuth } from '../../app/_layout';
 
+import { GeocodePlace, searchPlaces } from '../../services/geocoding';
+
 // Função para formatar a data como YYYY-MM-DD
 
 const formatDate = (date: Date) => date.toISOString().split('T')[0];
+
+const SEARCH_DEBOUNCE_MS = 400;
+const MIN_QUERY_LENGTH = 3;
+
+interface AddressSearchFieldProps {
+  placeholder: string;
+  value: string;
+  selected: boolean;
+  onChangeText: (text: string) => void;
+  onSelectPlace: (place: GeocodePlace) => void;
+}
+
+function AddressSearchField({
+  placeholder,
+  value,
+  selected,
+  onChangeText,
+  onSelectPlace,
+}: AddressSearchFieldProps) {
+  const [suggestions, setSuggestions] = useState<GeocodePlace[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    const query = value.trim();
+    if (selected || query.length < MIN_QUERY_LENGTH) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const results = await searchPlaces(query, { limit: 5 });
+        if (cancelled) return;
+        setSuggestions(results);
+        setError(
+          results.length === 0 ? 'Nenhum endereço encontrado. Você pode digitar manualmente.' : null
+        );
+      } catch {
+        if (cancelled) return;
+        setSuggestions([]);
+        setError('Busca indisponível. Continue digitando o endereço manualmente.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [value, selected]);
+
+  const query = value.trim();
+  const showSuggestions =
+    focused &&
+    !selected &&
+    query.length >= MIN_QUERY_LENGTH &&
+    (loading || suggestions.length > 0 || error !== null);
+
+  const handleChangeText = (text: string) => {
+    setSuggestions([]);
+    setError(null);
+    setLoading(false);
+    onChangeText(text);
+  };
+
+  return (
+    <View style={styles.addressField}>
+      <TextInput
+        placeholder={placeholder}
+        placeholderTextColor="#999"
+        style={[styles.input, styles.addressInput]}
+        value={value}
+        onChangeText={handleChangeText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        autoCapitalize="words"
+        autoCorrect={false}
+      />
+
+      {selected && <Text style={styles.fieldHint}>Coordenadas confirmadas ✓</Text>}
+
+      {showSuggestions && (
+        <View style={styles.suggestions}>
+          {loading && <ActivityIndicator color="#34D399" style={styles.suggestionLoading} />}
+          {!loading && error && <Text style={styles.fieldError}>{error}</Text>}
+          {!loading &&
+            suggestions.map((place, index) => (
+              <TouchableOpacity
+                key={`${place.lat}-${place.lng}-${index}`}
+                style={styles.suggestionItem}
+                onPressIn={() => {
+                  onSelectPlace(place);
+                  setSuggestions([]);
+                  setError(null);
+                  setLoading(false);
+                  setFocused(false);
+                }}>
+                <Text style={styles.suggestionLabel} numberOfLines={1}>
+                  {place.label}
+                </Text>
+                <Text style={styles.suggestionAddress} numberOfLines={2}>
+                  {place.address}
+                </Text>
+              </TouchableOpacity>
+            ))}
+        </View>
+      )}
+    </View>
+  );
+}
 
 export default function OrdersScreen() {
   const { user } = useAuth();
@@ -81,18 +198,27 @@ export default function OrdersScreen() {
   const [pickupAddress, setPickupAddress] = useState('');
 
   const [dropoffAddress, setDropoffAddress] = useState('');
+
+  const [pickupPlace, setPickupPlace] = useState<GeocodePlace | null>(null);
+
+  const [dropoffPlace, setDropoffPlace] = useState<GeocodePlace | null>(null);
+
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredOrders = orders.filter((order) => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
-    const hay = `${order.payload.customer_name} ${order.payload.pickup_address} ${order.payload.dropoff_address}`.toLowerCase();
+    const hay =
+      `${order.payload.customer_name} ${order.payload.pickup_address} ${order.payload.dropoff_address}`.toLowerCase();
     return hay.includes(q);
   });
 
   const handleCreateOrder = async () => {
-    if (!customerName || !pickupAddress || !dropoffAddress) {
-      Alert.alert('Atenção', 'Preencha todos os campos.');
+    if (!customerName || !pickupPlace || !dropoffPlace) {
+      Alert.alert(
+        'Atenção',
+        'Informe o cliente e selecione as sugestões de endereço de coleta e entrega.'
+      );
 
       return;
     }
@@ -103,15 +229,15 @@ export default function OrdersScreen() {
       const payload: OrderPayload = {
         customer_name: customerName,
 
-        pickup_address: pickupAddress,
+        pickup_address: pickupPlace.address,
 
-        dropoff_address: dropoffAddress,
+        dropoff_address: dropoffPlace.address,
 
-        pickup_lat: -4.9705,
-        pickup_lng: -39.0155,
+        pickup_lat: pickupPlace.lat,
+        pickup_lng: pickupPlace.lng,
 
-        dropoff_lat: -4.9784,
-        dropoff_lng: -39.0543,
+        dropoff_lat: dropoffPlace.lat,
+        dropoff_lng: dropoffPlace.lng,
       };
 
       await addOrder(orderId, payload, formatDate(selectedDate));
@@ -125,6 +251,10 @@ export default function OrdersScreen() {
       setPickupAddress('');
 
       setDropoffAddress('');
+
+      setPickupPlace(null);
+
+      setDropoffPlace(null);
 
       loadOrders();
     } catch (e) {
@@ -204,7 +334,9 @@ export default function OrdersScreen() {
           ListEmptyComponent={
             <View style={styles.center}>
               <Text style={{ color: '#A0AEC0' }}>
-                {searchQuery.trim() ? 'Nenhuma rota encontrada para a busca.' : 'Nenhum pedido para esta data.'}
+                {searchQuery.trim()
+                  ? 'Nenhuma rota encontrada para a busca.'
+                  : 'Nenhum pedido para esta data.'}
               </Text>
             </View>
           }
@@ -240,20 +372,32 @@ export default function OrdersScreen() {
               onChangeText={setCustomerName}
             />
 
-            <TextInput
+            <AddressSearchField
               placeholder="Endereço de Coleta"
-              placeholderTextColor="#999"
-              style={styles.input}
               value={pickupAddress}
-              onChangeText={setPickupAddress}
+              selected={pickupPlace !== null}
+              onChangeText={(text) => {
+                setPickupAddress(text);
+                setPickupPlace(null);
+              }}
+              onSelectPlace={(place) => {
+                setPickupAddress(place.address);
+                setPickupPlace(place);
+              }}
             />
 
-            <TextInput
+            <AddressSearchField
               placeholder="Endereço de Entrega"
-              placeholderTextColor="#999"
-              style={styles.input}
               value={dropoffAddress}
-              onChangeText={setDropoffAddress}
+              selected={dropoffPlace !== null}
+              onChangeText={(text) => {
+                setDropoffAddress(text);
+                setDropoffPlace(null);
+              }}
+              onSelectPlace={(place) => {
+                setDropoffAddress(place.address);
+                setDropoffPlace(place);
+              }}
             />
 
             <TouchableOpacity style={styles.button} onPress={handleCreateOrder}>
@@ -351,6 +495,25 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     fontSize: 16,
   },
+  addressField: { width: '100%', marginBottom: 15 },
+  addressInput: { marginBottom: 0 },
+  fieldHint: { color: '#34D399', fontSize: 12, marginTop: 4 },
+  suggestions: {
+    backgroundColor: '#2D3748',
+    borderRadius: 8,
+    marginTop: 6,
+    overflow: 'hidden',
+  },
+  suggestionLoading: { paddingVertical: 10 },
+  fieldError: { color: '#FBD38D', fontSize: 12, padding: 10 },
+  suggestionItem: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1A202C',
+  },
+  suggestionLabel: { color: 'white', fontSize: 14, fontWeight: '600' },
+  suggestionAddress: { color: '#A0AEC0', fontSize: 12, marginTop: 2 },
   searchContainer: {
     paddingHorizontal: 16,
     paddingTop: 12,
