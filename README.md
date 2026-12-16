@@ -21,7 +21,7 @@ Atualmente, o foco está na estrutura principal do aplicativo.
 * **Cadastro e Login de Usuários:** Sistema completo para criar uma conta e autenticar, com todos os dados salvos localmente no dispositivo usando SQLite.
 * **Estrutura de Navegação:** Navegação principal do aplicativo construída com Expo Router, incluindo o fluxo de autenticação e as telas principais.
 * **Interface Responsiva e Web:** As telas se adaptam para evitar que o teclado cubra os campos de texto, e a versão web conta com viewport centralizado em dimensões mobile e fallback de mapa.
-* **Sistema de Feedback Pós-Entrega:** Avaliação de entregas concluídas no padrão iFood/Uber (nota de 1 a 5 estrelas, tags rápidas e comentário opcional) persistida no SQLite.
+* **Sistema de Feedback Pós-Entrega:** Avaliação de entregas concluídas no padrão iFood/Uber (nota de 1 a 5 estrelas, tags rápidas e comentário opcional) persistida no SQLite. Rating agregado no perfil: média aritmética simples (1-5) + total de avaliações (`AVG/COUNT`), sem ponderação no MVP.
 
 #### Planejadas:
 * Busca de rotas por origem e destino.
