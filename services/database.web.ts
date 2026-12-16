@@ -18,20 +18,22 @@ export const addUser = async (
   password: string,
   role: UserRole = 'driver'
 ) => {
-  const user: User = { id: nextUserId++, name, email, password, role, phone: '', address: '' };
+  const user: User = { id: nextUserId++, name, email, password, role, phone: '', address: '', vehicle: '' };
   users.push(user);
   return { lastInsertRowId: user.id, changes: 1 };
 };
 
 export const updateUserProfile = async (
   userId: number,
-  data: { name: string; phone: string; address: string }
+  data: { name: string; phone: string; address: string; vehicle?: string; role?: UserRole }
 ) => {
   const user = users.find((u) => u.id === userId);
   if (user) {
     user.name = data.name;
     user.phone = data.phone;
     user.address = data.address;
+    user.vehicle = data.vehicle ?? '';
+    user.role = data.role ?? user.role ?? 'driver';
   }
   return { changes: user ? 1 : 0 };
 };

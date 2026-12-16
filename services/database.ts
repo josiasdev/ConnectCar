@@ -20,7 +20,8 @@ export const initDatabase = async () => {
       password TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'driver',
       phone TEXT DEFAULT '',
-      address TEXT DEFAULT ''
+      address TEXT DEFAULT '',
+      vehicle TEXT DEFAULT ''
     );
 
     CREATE TABLE IF NOT EXISTS orders (
@@ -45,6 +46,7 @@ export const initDatabase = async () => {
     "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'driver'",
     "ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''",
     "ALTER TABLE users ADD COLUMN address TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN vehicle TEXT DEFAULT ''",
   ];
   for (const sql of alterStatements) {
     try {
@@ -71,11 +73,11 @@ export const addUser = async (
 
 export const updateUserProfile = async (
   userId: number,
-  data: { name: string; phone: string; address: string }
+  data: { name: string; phone: string; address: string; vehicle?: string; role?: UserRole }
 ) => {
   return await db.runAsync(
-    'UPDATE users SET name = ?, phone = ?, address = ? WHERE id = ?',
-    [data.name, data.phone, data.address, userId]
+    'UPDATE users SET name = ?, phone = ?, address = ?, vehicle = ?, role = ? WHERE id = ?',
+    [data.name, data.phone, data.address, data.vehicle ?? '', data.role ?? 'driver', userId]
   );
 };
 
