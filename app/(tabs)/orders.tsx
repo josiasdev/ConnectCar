@@ -80,6 +80,14 @@ export default function OrdersScreen() {
   const [pickupAddress, setPickupAddress] = useState('');
 
   const [dropoffAddress, setDropoffAddress] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredOrders = orders.filter((order) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    const hay = `${order.payload.customer_name} ${order.payload.pickup_address} ${order.payload.dropoff_address}`.toLowerCase();
+    return hay.includes(q);
+  });
 
   const handleCreateOrder = async () => {
     if (!customerName || !pickupAddress || !dropoffAddress) {
@@ -162,6 +170,19 @@ export default function OrdersScreen() {
         />
       </View>
 
+      {/* Busca de rotas (origem/destino/cliente) */}
+      <View style={styles.searchContainer}>
+        <TextInput
+          placeholder="Buscar por origem, destino ou cliente..."
+          placeholderTextColor="#718096"
+          style={styles.searchInput}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+      </View>
+
       {/* Lista de Pedidos */}
 
       {loading ? (
@@ -170,7 +191,7 @@ export default function OrdersScreen() {
         </View>
       ) : (
         <FlatList
-          data={orders}
+          data={filteredOrders}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <Link href={{ pathname: '/details/[id]', params: { id: item.id } }} asChild>
@@ -181,7 +202,9 @@ export default function OrdersScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.center}>
-              <Text style={{ color: '#A0AEC0' }}>Nenhum pedido para esta data.</Text>
+              <Text style={{ color: '#A0AEC0' }}>
+                {searchQuery.trim() ? 'Nenhuma rota encontrada para a busca.' : 'Nenhum pedido para esta data.'}
+              </Text>
             </View>
           }
           contentContainerStyle={{ paddingTop: 10, paddingBottom: 100 }}
@@ -325,6 +348,19 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 15,
     fontSize: 16,
+  },
+  searchContainer: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
+  searchInput: {
+    backgroundColor: '#1A202C',
+    color: 'white',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: '#2D3748',
   },
 
   button: {
